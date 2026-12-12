@@ -2,7 +2,7 @@ name: Verify airline fixture
 
 on:
   pull_request:
-    branches: [feat/rc]
+    branches: [main, feat/rc]
 
 permissions:
   contents: read
