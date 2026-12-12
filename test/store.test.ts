@@ -1,12 +1,64 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { pruneState, runAction, emptyState } from "../src/airline-store";
-import type { StoreState } from "../src/types";
+import type { StoredOffer, StoreState } from "../src/types";
 
 function fresh(): StoreState {
   return JSON.parse(JSON.stringify(emptyState));
 }
 
 describe("airshopping + book + pay flow", () => {
+  it("keeps each same-millisecond offer and its fare available for pricing", () => {
+    const state = fresh();
+    const search = {
+      op: "airshopping",
+      from: "LHR",
+      to: "CDG",
+      departureDate: "2027-01-11",
+    } as const;
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1797080000000);
+    let draw = 0;
+    const random = vi.spyOn(Math, "random").mockImplementation(() => {
+      const index = draw++;
+      // The legacy ID generator used these draws for the first two offer IDs.
+      return index === 4 || index === 19 ? 0.47517 : (index + 1) / 1000;
+    });
+
+    try {
+      const first = runAction(state, search).offers as StoredOffer[];
+      const second = runAction(state, search).offers as StoredOffer[];
+      const offers = [...first, ...second];
+      expect(new Set(offers.map((offer) => offer.offerId)).size).toBe(offers.length);
+      for (const offer of offers) {
+        const fare = offer.flight.fareOptions[0];
+        const priced = runAction(state, { op: "offerprice", offerId: offer.offerId, offerItemId: fare.fareId });
+        expect(priced.totalAmount).toBe(fare.price);
+      }
+    } finally {
+      random.mockRestore();
+      clock.mockRestore();
+    }
+  });
+
+  it("rejects an order for an unknown fare without creating a booking", () => {
+    const state = fresh();
+    const search = runAction(state, {
+      op: "airshopping",
+      from: "LHR",
+      to: "CDG",
+      departureDate: "2027-01-11",
+    });
+    const [offer] = search.offers as StoredOffer[];
+    const created = runAction(state, {
+      op: "ordercreate",
+      offerId: offer.offerId,
+      offerItemId: "missing-offer-item",
+      passengers: [],
+    });
+
+    expect(created).toEqual({ error: "Offer item not found", code: "OFFER_ITEM_NOT_FOUND" });
+    expect(state.bookings).toEqual({});
+  });
+
   it("creates offers and completes booking payment", () => {
     const state = fresh();
     const shop = runAction(state, {
@@ -66,7 +118,7 @@ describe("state retention", () => {
       pruneState(state);
     }
     expect(Object.keys(state.offers).length).toBeLessThanOrEqual(200);
-    expect(Buffer.byteLength(JSON.stringify(state), "utf8")).toBeLessThan(500_000);
+    expect(new TextEncoder().encode(JSON.stringify(state)).byteLength).toBeLessThan(500_000);
   });
 });
 
