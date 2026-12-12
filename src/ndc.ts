@@ -168,14 +168,17 @@ export function parseNdcAction(path: string, body: Json): StoreAction {
       return parseOfferPrice(body);
     case "ordercreate":
       return parseOrderCreate(body);
-    case "orderchange":
-      if (body._ndcChangeType === "baggage" || (body.IATA_OrderChangeRQ as Json)?.Request?.OrderChange?.BaggageType) {
+    case "orderchange": {
+      const request = (body.IATA_OrderChangeRQ as Json | undefined)?.Request as Json | undefined;
+      const change = request?.OrderChange as Json | undefined;
+      if (body._ndcChangeType === "baggage" || change?.BaggageType) {
         return parseOrderChangeBaggage(body);
       }
-      if (body._ndcChangeType === "payment" || (body.IATA_OrderChangeRQ as Json)?.Request?.OrderChange?.PaymentFunctions) {
+      if (body._ndcChangeType === "payment" || change?.PaymentFunctions) {
         return parseOrderChangePayment(body);
       }
       return parseOrderChangeFlight(body);
+    }
     case "orderretrieve":
       return parseOrderRetrieve(body);
     case "ordercancel":

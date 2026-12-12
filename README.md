@@ -26,6 +26,10 @@ npm run dev
 # POST http://127.0.0.1:8787/ndc/v21.3/airshopping
 ```
 
+## Verification
+
+Run `npm ci`, `npm run typecheck`, and `npm test`. Pull requests to the release candidate branch run these checks without publishing the worker.
+
 ## NDC endpoints
 
 | POST path | Message |
@@ -37,5 +41,9 @@ npm run dev
 | `/ndc/v21.3/orderretrieve` | OrderRetrieveRQ → OrderViewRS |
 | `/ndc/v21.3/ordercancel` | OrderCancelRQ → OrderViewRS |
 | `/ndc/v21.3/servicelist` | ServiceListRQ → RS |
+
+AirShopping returns a distinct offer ID for each flight, including searches processed in the same millisecond.
+
+OrderCreate returns HTTP 400 with `OFFER_ITEM_NOT_FOUND` if the selected fare does not belong to the offer. The request creates no booking.
 
 State is persisted in a Cloudflare Durable Object (`AirlineStore`).

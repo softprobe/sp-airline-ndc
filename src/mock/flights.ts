@@ -1,4 +1,4 @@
-import type { FareOption, FlightOption, SearchSummary } from "./types";
+import type { FareOption, FlightOption, SearchSummary } from "../types";
 
 const AIRLINES = [
   { name: "British Airways", code: "BA" },
@@ -95,7 +95,7 @@ export function createMockFlight(from: string, to: string, departureDate: string
   const arr = new Date(depMs + duration * 60_000).toISOString().slice(0, 19);
 
   return {
-    flightId: `FL${Date.now()}${randInt(1000)}`,
+    flightId: `FL${Date.now()}-${crypto.randomUUID()}`,
     airlineCode: airline.code,
     airlineName: airline.name,
     flightNumber: `${airline.code}${100 + randInt(900)}`,
