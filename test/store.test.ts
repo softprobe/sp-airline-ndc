@@ -118,7 +118,7 @@ describe("state retention", () => {
       pruneState(state);
     }
     expect(Object.keys(state.offers).length).toBeLessThanOrEqual(200);
-    expect(Buffer.byteLength(JSON.stringify(state), "utf8")).toBeLessThan(500_000);
+    expect(new TextEncoder().encode(JSON.stringify(state)).byteLength).toBeLessThan(500_000);
   });
 });
 

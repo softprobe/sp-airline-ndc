@@ -1,4 +1,4 @@
-import type { FareOption, FlightOption, SearchSummary } from "./types";
+import type { FareOption, FlightOption, SearchSummary } from "../types";
 
 const AIRLINES = [
   { name: "British Airways", code: "BA" },

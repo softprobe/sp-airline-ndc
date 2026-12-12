@@ -26,6 +26,10 @@ npm run dev
 # POST http://127.0.0.1:8787/ndc/v21.3/airshopping
 ```
 
+## Verification
+
+Run `npm ci`, `npm run typecheck`, and `npm test`. Pull requests to the release candidate branch run these checks without publishing the worker.
+
 ## NDC endpoints
 
 | POST path | Message |
