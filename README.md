@@ -40,4 +40,6 @@ npm run dev
 
 AirShopping returns a distinct offer ID for each flight, including searches processed in the same millisecond.
 
+OrderCreate returns HTTP 400 with `OFFER_ITEM_NOT_FOUND` if the selected fare does not belong to the offer. The request creates no booking.
+
 State is persisted in a Cloudflare Durable Object (`AirlineStore`).

@@ -139,6 +139,7 @@ function orderCreate(
   const offer = state.offers[action.offerId];
   if (!offer) return { error: "Offer not found" };
   const fare = offer.flight.fareOptions.find((f) => f.fareId === action.offerItemId);
+  if (!fare) return { error: "Offer item not found", code: "OFFER_ITEM_NOT_FOUND" };
   const bookingId = `BK${Date.now()}`;
   const confirmationNumber = generatePnr();
   const passengers = action.passengers.map((p, i) => ({
@@ -165,13 +166,13 @@ function orderCreate(
       arrivalAirport: offer.flight.arrivalAirport,
       arrivalCity: offer.flight.arrivalCity,
       arrivalTime: offer.flight.arrivalTime,
-      cabinClass: fare?.cabinClass ?? "ECONOMY",
+      cabinClass: fare.cabinClass,
     },
     passengers,
     paymentInfo: {
       paymentId: "PENDING",
-      amount: fare?.price ?? 0,
-      currency: fare?.currency ?? "USD",
+      amount: fare.price,
+      currency: fare.currency,
       paymentMethod: "PENDING",
       paymentStatus: "PENDING",
       paymentDate: nowIso(),

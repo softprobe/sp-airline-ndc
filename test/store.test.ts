@@ -39,6 +39,26 @@ describe("airshopping + book + pay flow", () => {
     }
   });
 
+  it("rejects an order for an unknown fare without creating a booking", () => {
+    const state = fresh();
+    const search = runAction(state, {
+      op: "airshopping",
+      from: "LHR",
+      to: "CDG",
+      departureDate: "2027-01-11",
+    });
+    const [offer] = search.offers as StoredOffer[];
+    const created = runAction(state, {
+      op: "ordercreate",
+      offerId: offer.offerId,
+      offerItemId: "missing-offer-item",
+      passengers: [],
+    });
+
+    expect(created).toEqual({ error: "Offer item not found", code: "OFFER_ITEM_NOT_FOUND" });
+    expect(state.bookings).toEqual({});
+  });
+
   it("creates offers and completes booking payment", () => {
     const state = fresh();
     const shop = runAction(state, {
