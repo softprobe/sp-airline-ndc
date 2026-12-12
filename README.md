@@ -38,4 +38,6 @@ npm run dev
 | `/ndc/v21.3/ordercancel` | OrderCancelRQ → OrderViewRS |
 | `/ndc/v21.3/servicelist` | ServiceListRQ → RS |
 
+AirShopping returns a distinct offer ID for each flight, including searches processed in the same millisecond.
+
 State is persisted in a Cloudflare Durable Object (`AirlineStore`).
